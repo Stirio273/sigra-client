@@ -3,8 +3,8 @@ import type { Notification, NotificationsState } from "@/types/notification";
 import { notificationService } from "@/services/notification.service";
 
 // const API_URL = import.meta.env.VITE_API_URL;
-const HUB_URL = import.meta.env.VITE_HUB_URL;
-const MOCK_USER_EMAIL = import.meta.env.VITE_MOCK_USER_EMAIL;
+// const HUB_URL = import.meta.env.VITE_HUB_URL;
+// const MOCK_USER_EMAIL = import.meta.env.VITE_MOCK_USER_EMAIL;
 
 export function useNotifications() {
   const [state, setState] = useState<NotificationsState>(() => ({
@@ -56,6 +56,7 @@ export function useNotifications() {
         }
       }
 
+      /*
       try {
         const module = await import("@microsoft/signalr");
         const { HubConnectionBuilder, HttpTransportType, LogLevel } = module;
@@ -96,6 +97,7 @@ export function useNotifications() {
       } catch (err) {
         console.warn("SignalR notifications connection failed:", err);
       }
+      */
     }
 
     init();
@@ -103,7 +105,7 @@ export function useNotifications() {
     return () => {
       cancelled = true;
       if (signalRConnection) {
-        signalRConnection.stop();
+        // signalRConnection.stop();
       }
     };
   }, [computeUnreadCount]);

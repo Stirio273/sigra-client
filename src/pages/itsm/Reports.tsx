@@ -4,6 +4,8 @@ import { SLARate } from "@/components/itsm/reports/SLARate"
 import { AvgProcessingTime } from "@/components/itsm/reports/AvgProcessingTime"
 import { RepartitionPlateforme } from "@/components/itsm/reports/RepartitionPlateforme"
 import { WeekComparison } from "@/components/itsm/reports/WeekComparison"
+import { TicketsEscalades } from "@/components/itsm/reports/TicketsEscalades"
+import { TicketsRejetes } from "@/components/itsm/reports/TicketsRejetes"
 
 export default function Reports() {
   return (
@@ -16,15 +18,15 @@ export default function Reports() {
           </div>
 
           <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-            <div className="md:col-span-2">
+            <TicketsEscalades />
+            <TicketsRejetes />
+            <WeekComparison />
+            <div className="md:col-span-2 lg:col-span-2">
               <TicketsParSemaine />
             </div>
-            <WeekComparison />
+            <RepartitionPlateforme />
             <SLARate />
             <AvgProcessingTime />
-            <div className="md:col-span-2">
-              <RepartitionPlateforme />
-            </div>
           </div>
         </div>
       </div>

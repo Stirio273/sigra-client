@@ -39,6 +39,7 @@ import { TicketFilter } from "@/components/itsm/TicketFilter"
 type TicketRow = {
   id: number
   numeroTicket: string
+  demandeurEmail: string
   subject: string
   assignedTo: string
   group?: string
@@ -51,7 +52,8 @@ function mapTicket(t: Ticket): TicketRow {
   return {
     id: t.idTicket,
     numeroTicket: t.numeroTicket,
-    subject: t.demandeurEmail,
+    demandeurEmail: t.demandeurEmail,
+    subject: t.subject,
     assignedTo: t.technicienAssigne ? `${t.technicienAssigne.email}` : "Non attribué",
     group: t.demandeurDirection || undefined,
     status: t.statut ? `${t.statut.libelle}` : "Nouveau",
@@ -302,8 +304,8 @@ function TicketTable({ tickets, pageNumber, pageSize, totalCount, onPageChange, 
                 Ticket# <SortIndicator column="numeroTicket" />
               </TableHead>
               <TableHead>Email demandeur</TableHead>
+              <TableHead>Objet</TableHead>
               <TableHead>Assigné à</TableHead>
-              <TableHead>Nom demandeur</TableHead>
               <TableHead className="cursor-pointer select-none" onClick={() => onSortChange('status')}>
                 Statut <SortIndicator column="status" />
               </TableHead>
@@ -328,9 +330,10 @@ function TicketTable({ tickets, pageNumber, pageSize, totalCount, onPageChange, 
                   />
                 </TableCell>
                 <TableCell className="text-slate-700">{t.numeroTicket}</TableCell>
-                <TableCell className="text-primary hover:underline cursor-pointer">{t.subject}</TableCell>
+                <TableCell className="text-primary hover:underline cursor-pointer">{t.demandeurEmail}</TableCell>
+                <TableCell>{t.subject}</TableCell>
                 <TableCell>{t.assignedTo}</TableCell>
-                <TableCell>{t.group || "-"}</TableCell>
+                {/* <TableCell>{t.group || "-"}</TableCell> */}
                 <TableCell>
                   <StatusBadge status={t.status} />
                 </TableCell>

@@ -12,6 +12,7 @@ export type Ticket = {
   statut: { libelle?: string } | null;
   technicienAssigne: { email?: string } | null;
   demandeurEmail: string;
+  subject: string;
   demandeurDirection: string;
   dateCloture: string | null;
   dureeSla: number;

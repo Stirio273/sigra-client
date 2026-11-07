@@ -108,7 +108,7 @@ export function RepartitionPlateforme() {
       <CardHeader>
         <CardTitle>Répartition par plateforme</CardTitle>
       </CardHeader>
-      <CardContent className="flex justify-center">
+      <CardContent className="flex-column justify-center">
         {loading ? (
           <div className="flex h-[200px] w-full items-center justify-center text-sm text-muted-foreground">
             Chargement...

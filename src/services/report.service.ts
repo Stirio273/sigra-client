@@ -118,6 +118,10 @@ export type LastTwoWeeksResponse = {
   ticketCountEvolution: number;
 };
 
+export type TicketCountResponse = {
+  count: number;
+};
+
 export const reportService = {
   getRequestsByApplication: async (from?: string, to?: string): Promise<ApplicationRequestStat[]> => {
     const { from: defaultFrom, to: defaultTo } = getCurrentWeekRange();
@@ -233,5 +237,53 @@ export const reportService = {
     }
 
     return response.json();
+  },
+
+  getEscalatedTicketsCount: async (from?: string, to?: string): Promise<number> => {
+    const { from: defaultFrom, to: defaultTo } = getCurrentWeekRange();
+
+    const params = new URLSearchParams();
+    params.set("from", from ?? defaultFrom);
+    params.set("to", to ?? defaultTo);
+
+    const queryString = params.toString();
+    const url = `${API_URL}/rapports/tickets-escalades?${queryString}`;
+
+    const response = await fetch(url, {
+      method: "GET",
+      credentials: "include",
+      headers: buildHeaders(),
+    });
+
+    if (!response.ok) {
+      throw new Error("TICKETS_ESCALADES_FETCH_FAILED");
+    }
+
+    const data: TicketCountResponse = await response.json();
+    return data.count;
+  },
+
+  getRejectedTicketsCount: async (from?: string, to?: string): Promise<number> => {
+    const { from: defaultFrom, to: defaultTo } = getCurrentWeekRange();
+
+    const params = new URLSearchParams();
+    params.set("from", from ?? defaultFrom);
+    params.set("to", to ?? defaultTo);
+
+    const queryString = params.toString();
+    const url = `${API_URL}/rapports/tickets-rejetes?${queryString}`;
+
+    const response = await fetch(url, {
+      method: "GET",
+      credentials: "include",
+      headers: buildHeaders(),
+    });
+
+    if (!response.ok) {
+      throw new Error("TICKETS_REJETES_FETCH_FAILED");
+    }
+
+    const data: TicketCountResponse = await response.json();
+    return data.count;
   },
 };
