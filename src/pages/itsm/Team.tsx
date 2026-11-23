@@ -55,6 +55,12 @@ export default function Team() {
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
 
+  const [manageOpen, setManageOpen] = useState(false);
+  const [managedUser, setManagedUser] = useState<Utilisateur | null>(null);
+  const [manageRole, setManageRole] = useState<Role | null>(null);
+  const [manageSubmitting, setManageSubmitting] = useState(false);
+  const [manageError, setManageError] = useState<string | null>(null);
+
   const loadData = async () => {
     try {
       setLoading(true);
@@ -114,14 +120,35 @@ export default function Team() {
     }
   };
 
-  const handleToggleActif = async (u: Utilisateur) => {
+  const openManage = (u: Utilisateur) => {
+    setManagedUser(u);
+    setManageRole(u.role ?? null);
+    setManageError(null);
+    setManageOpen(true);
+  };
+
+  const handleManageSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setManageError(null);
+
+    if (!managedUser) return;
+    if (!manageRole?.idRole) {
+      setManageError("Veuillez sélectionner un rôle.");
+      return;
+    }
+
     try {
-      await teamService.toggleUtilisateurActif(u.idUtilisateur, !u.actif);
+      setManageSubmitting(true);
+      await teamService.updateUtilisateurRole(
+        managedUser.idUtilisateur,
+        manageRole
+      );
+      setManageOpen(false);
       await loadData();
     } catch (err) {
-      alert(
-        err instanceof Error ? err.message : "TOGGLE_UTILISATEUR_FAILED"
-      );
+      setManageError(err instanceof Error ? err.message : "UPDATE_ROLE_FAILED");
+    } finally {
+      setManageSubmitting(false);
     }
   };
 
@@ -199,8 +226,8 @@ export default function Team() {
                           <TableCell className="text-sm whitespace-normal break-words">{formatDate(u.dateSynchronisation)}</TableCell>
                           <TableCell className="text-sm whitespace-normal break-words">{formatDate(u.dateDesactivation)}</TableCell>
                           <TableCell className="text-right pr-10">
-                            <Button variant="ghost" size="icon-sm" onClick={() => handleToggleActif(u)}>
-                              {u.actif ? "Désactiver" : "Activer"}
+                            <Button variant="ghost" size="sm" onClick={() => openManage(u)}>
+                              Gérer
                             </Button>
                           </TableCell>
                         </TableRow>
@@ -283,6 +310,71 @@ export default function Team() {
                   </Button>
                   <Button type="submit" disabled={submitting}>
                     {submitting ? "Ajout en cours..." : "Ajouter"}
+                  </Button>
+                </DialogFooter>
+              </form>
+            </DialogContent>
+          </Dialog>
+
+          {/* Manage Member Dialog */}
+          <Dialog open={manageOpen} onOpenChange={setManageOpen}>
+            <DialogContent className="w-full max-w-md">
+              <DialogHeader>
+                <DialogTitle>Gérer le membre</DialogTitle>
+                <DialogDescription>
+                  Modifiez le rôle de {managedUser?.email ?? "ce membre"}.
+                </DialogDescription>
+              </DialogHeader>
+              <form onSubmit={handleManageSubmit} className="space-y-4">
+                <div className="space-y-2">
+                  <Label htmlFor="manage-role">Rôle</Label>
+                  <Select
+                    value={manageRole?.idRole ? String(manageRole.idRole) : null}
+                    onValueChange={(value) =>
+                      setManageRole(
+                        roles.find((r) => String(r.idRole) === value) ?? manageRole
+                      )
+                    }
+                  >
+                    <SelectTrigger id="manage-role">
+                      {manageRole?.idRole ? (
+                        <span>{manageRole.libelle}</span>
+                      ) : (
+                        <SelectValue placeholder="Sélectionner un rôle" />
+                      )}
+                    </SelectTrigger>
+                    <SelectContent>
+                      {rolesLoading ? (
+                        <SelectItem value="" disabled>
+                          Chargement...
+                        </SelectItem>
+                      ) : roles.length === 0 ? (
+                        <SelectItem value="" disabled>
+                          Aucun rôle disponible
+                        </SelectItem>
+                      ) : (
+                        roles.map((role) => (
+                          <SelectItem key={role.idRole} value={String(role.idRole)}>
+                            {role.libelle}
+                          </SelectItem>
+                        ))
+                      )}
+                    </SelectContent>
+                  </Select>
+                </div>
+                {manageError && (
+                  <p className="text-xs text-red-600">{manageError}</p>
+                )}
+                <DialogFooter>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    onClick={() => setManageOpen(false)}
+                  >
+                    Annuler
+                  </Button>
+                  <Button type="submit" disabled={manageSubmitting}>
+                    {manageSubmitting ? "Enregistrement..." : "Enregistrer"}
                   </Button>
                 </DialogFooter>
               </form>

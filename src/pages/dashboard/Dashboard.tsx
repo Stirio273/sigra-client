@@ -444,7 +444,8 @@ export default function Dashboard() {
 
   const authContext = useContext(AuthContext)
   const isAdmin = (authContext?.user?.role == 'Administrateur')
-  const [filterMode, setFilterMode] = useState<'all' | 'mine'>(isAdmin ? 'all' : 'mine')
+  const isConsultant = (authContext?.user?.role == 'Consultant')
+  const [filterMode, setFilterMode] = useState<'all' | 'mine'>((isAdmin || isConsultant) ? 'all' : 'mine')
 
   const fetchTickets = async (pageNumber: number = 1, pageSize: number = 20, overrideFilterMode?: string, overrideFilters?: TicketFilterValues, overrideSortBy?: string, overrideSortDescending?: boolean) => {
     const currentFilter = overrideFilterMode ?? filterMode

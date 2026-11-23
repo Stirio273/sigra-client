@@ -156,7 +156,7 @@ export function TicketFilter({ onFilterChange }: TicketFilterProps) {
             </div>
 
             <div className="space-y-2">
-              <Label>Criticité</Label>
+              <Label>Priorité</Label>
               <Select value={criticite?.toString() ?? ""} onValueChange={(value) => setCriticite(value ? Number(value) : null)}>
                 <SelectTrigger>
                   <SelectValue placeholder="Toutes les criticités">{criticiteLabel}</SelectValue>

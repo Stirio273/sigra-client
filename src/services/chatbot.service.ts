@@ -18,13 +18,39 @@ export interface ChatMessagePayload {
   ticketId?: number
 }
 
+export interface ChatSource {
+  sourceType: string
+  sourceId: string
+  title: string
+  excerpt: string
+  url?: string | null
+  relevanceScore: number
+}
+
+export interface ChatReply {
+  reply: string
+  sources: ChatSource[]
+}
+
 export interface ChatApiResponse {
   reply?: string
   message?: string
   content?: string
+  sources?: ChatSource[]
 }
 
-export async function sendChatMessage(payload: ChatMessagePayload): Promise<string> {
+/** Resolves a source URL (possibly relative, e.g. "uploads/…") against the API origin. */
+export function resolveSourceUrl(url?: string | null): string | undefined {
+  if (!url) return undefined
+  try {
+    const base = new URL(API_URL, window.location.origin)
+    return new URL(url.replace(/^\/+/, ""), `${base.origin}/`).toString()
+  } catch {
+    return url
+  }
+}
+
+export async function sendChatMessage(payload: ChatMessagePayload): Promise<ChatReply> {
   if (payload.ticketId == null) {
     throw new Error("TICKET_ID_REQUIRED")
   }
@@ -42,5 +68,8 @@ export async function sendChatMessage(payload: ChatMessagePayload): Promise<stri
   }
 
   const data: ChatApiResponse = await response.json()
-  return data.reply ?? data.message ?? data.content ?? ""
+  return {
+    reply: data.reply ?? data.message ?? data.content ?? "",
+    sources: Array.isArray(data.sources) ? data.sources : [],
+  }
 }

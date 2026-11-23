@@ -1,8 +1,9 @@
 import { useState, useEffect, useRef, type SubmitEvent } from "react"
-import { MessageSquare, Bot, User, Send } from "lucide-react"
+import { MessageSquare, Bot, User, Send, FileText, ExternalLink, ChevronDown, BookOpen } from "lucide-react"
 import ReactMarkdown from "react-markdown"
 import { Button } from "@/components/ui/button"
 import { Textarea } from "@/components/ui/textarea"
+import { Badge } from "@/components/ui/badge"
 import {
   Dialog,
   DialogContent,
@@ -10,13 +11,84 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog"
 import { Avatar, AvatarFallback } from "@/components/ui/avatar"
-import { sendChatMessage } from "@/services/chatbot.service"
+import { sendChatMessage, resolveSourceUrl, type ChatSource } from "@/services/chatbot.service"
 
 interface ChatMessage {
   id: string
   role: "user" | "assistant"
   content: string
+  sources?: ChatSource[]
   timestamp: Date
+}
+
+function ChatSources({ sources }: { sources: ChatSource[] }) {
+  const [expanded, setExpanded] = useState(false)
+  const sorted = [...sources].sort((a, b) => b.relevanceScore - a.relevanceScore)
+
+  return (
+    <div className="mt-3 pt-3 border-t border-foreground/10">
+      <button
+        type="button"
+        onClick={() => setExpanded((v) => !v)}
+        className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground hover:text-foreground transition-colors"
+        aria-expanded={expanded}
+      >
+        <BookOpen className="size-3.5" />
+        Sources ({sorted.length})
+        <ChevronDown className={`size-3.5 transition-transform ${expanded ? "rotate-180" : ""}`} />
+      </button>
+
+      {expanded && (
+        <ul className="mt-2 space-y-2">
+          {sorted.map((source, index) => {
+            const href = resolveSourceUrl(source.url)
+            const score = Math.round(source.relevanceScore * 100)
+            return (
+              <li
+                key={`${source.sourceType}-${source.sourceId}-${index}`}
+                className="bg-background border border-border p-2.5"
+              >
+                <div className="flex items-start justify-between gap-2">
+                  <div className="flex items-start gap-2 min-w-0">
+                    <FileText className="size-4 shrink-0 mt-0.5 text-muted-foreground" />
+                    <div className="min-w-0">
+                      {href ? (
+                        <a
+                          href={href}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="text-xs font-semibold underline-offset-2 hover:underline inline-flex items-center gap-1"
+                        >
+                          <span className="truncate">{source.title || source.sourceId}</span>
+                          <ExternalLink className="size-3 shrink-0" />
+                        </a>
+                      ) : (
+                        <span className="text-xs font-semibold truncate block">
+                          {source.title || source.sourceId}
+                        </span>
+                      )}
+                      <div className="flex items-center gap-1.5 mt-1">
+                        <Badge variant="outline">{source.sourceType}</Badge>
+                        <span className="text-[11px] text-muted-foreground truncate">{source.sourceId}</span>
+                      </div>
+                    </div>
+                  </div>
+                  <Badge variant="secondary" title="Score de pertinence">
+                    {score}%
+                  </Badge>
+                </div>
+                {source.excerpt && (
+                  <p className="mt-2 text-xs text-muted-foreground leading-relaxed line-clamp-3">
+                    {source.excerpt}
+                  </p>
+                )}
+              </li>
+            )
+          })}
+        </ul>
+      )}
+    </div>
+  )
 }
 
 interface ChatBotProps {
@@ -64,12 +136,12 @@ export function ChatBot({ ticketId }: ChatBotProps) {
     setSending(true)
 
     try {
-      const reply = await sendChatMessage({ message: text, ticketId })
-      console.log(JSON.stringify(reply))
+      const { reply, sources } = await sendChatMessage({ message: text, ticketId })
       const assistantMessage: ChatMessage = {
         id: `assistant-${Date.now()}`,
         role: "assistant",
         content: reply,
+        sources,
         timestamp: new Date(),
       }
       setMessages((prev) => [...prev, assistantMessage])
@@ -138,6 +210,7 @@ export function ChatBot({ ticketId }: ChatBotProps) {
                     }`}
                   >
                     {msg.role === "assistant" ? (
+                      <>
                       <ReactMarkdown
                         components={{
                           p: ({ children }) => (
@@ -186,6 +259,10 @@ export function ChatBot({ ticketId }: ChatBotProps) {
                       >
                         {normalizeOrderedListMarkdown(msg.content)}
                       </ReactMarkdown>
+                      {msg.sources && msg.sources.length > 0 && (
+                        <ChatSources sources={msg.sources} />
+                      )}
+                      </>
                     ) : (
                       msg.content
                     )}

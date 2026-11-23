@@ -30,7 +30,6 @@ import { entiteExterneService } from "@/services/entiteexterne.service"
 
 interface TicketSidebarProps {
   ticket: TicketMetadata
-  onApplicationUpdated?: () => void
   onTicketUpdated?: () => void
 }
 
@@ -55,7 +54,7 @@ function formatDate(value: string | number | null | undefined): string {
   return `${pad(date.getDate())}/${pad(date.getMonth() + 1)}/${date.getFullYear()} ${pad(date.getHours())}:${pad(date.getMinutes())}:${pad(date.getSeconds())}`
 }
 
-function TicketSidebar({ ticket, onApplicationUpdated, onTicketUpdated }: TicketSidebarProps) {
+function TicketSidebar({ ticket, onTicketUpdated }: TicketSidebarProps) {
   const authContext = useContext(AuthContext)
   const isAdmin = authContext?.user?.role === "Administrateur"
   const currentUserGuid = authContext?.user?.userGuid
@@ -119,6 +118,7 @@ function TicketSidebar({ ticket, onApplicationUpdated, onTicketUpdated }: Ticket
       await ticketService.invalidateTicket(ticket.idTicket, justificatif)
       setOpen(false)
       setJustificatif("")
+      onTicketUpdated?.()
     } catch {
       // handle error
     } finally {
@@ -213,6 +213,7 @@ function TicketSidebar({ ticket, onApplicationUpdated, onTicketUpdated }: Ticket
       const userGuid = isAdmin ? selectedTechnician!.userGuid : currentUserGuid!
       await ticketService.assignTickets([ticket.idTicket], userGuid)
       setAssignOpen(false)
+      onTicketUpdated?.()
     } catch {
       // handle error
     } finally {
@@ -228,6 +229,7 @@ function TicketSidebar({ ticket, onApplicationUpdated, onTicketUpdated }: Ticket
       await ticketService.reassignTicket([ticket.idTicket], selectedTechnician.userGuid, reassignJustification.trim())
       setReassignOpen(false)
       setReassignJustification("")
+      onTicketUpdated?.()
     } catch {
       // handle error
     } finally {
@@ -242,7 +244,7 @@ function TicketSidebar({ ticket, onApplicationUpdated, onTicketUpdated }: Ticket
     try {
       await ticketService.updateTicketApplication(ticket.idTicket, selectedApplication)
       setAppOpen(false)
-      onApplicationUpdated?.()
+      onTicketUpdated?.()
     } catch {
       // handle error
     } finally {
@@ -264,6 +266,7 @@ function TicketSidebar({ ticket, onApplicationUpdated, onTicketUpdated }: Ticket
       setSelectedEntiteExterne(null)
       setExplication("")
       setEstDefinitif(false)
+      onTicketUpdated?.()
     } catch {
       // handle error
     } finally {
@@ -278,6 +281,7 @@ function TicketSidebar({ ticket, onApplicationUpdated, onTicketUpdated }: Ticket
     try {
       await ticketService.updateTicketStatus(ticket.idTicket, selectedStatusId)
       setStatusOpen(false)
+      onTicketUpdated?.()
     } catch {
       // handle error
     } finally {
@@ -292,6 +296,7 @@ function TicketSidebar({ ticket, onApplicationUpdated, onTicketUpdated }: Ticket
       await ticketService.addComment(ticket.idTicket, note)
       setNoteOpen(false)
       setNote("")
+      onTicketUpdated?.()
     } catch {
       // handle error
     } finally {
@@ -307,6 +312,7 @@ function TicketSidebar({ ticket, onApplicationUpdated, onTicketUpdated }: Ticket
       await ticketService.closeTicket(ticket.idTicket, selectedConfidence)
       setCloseOpen(false)
       setSelectedConfidence(null)
+      onTicketUpdated?.()
     } catch {
       // handle error
     } finally {

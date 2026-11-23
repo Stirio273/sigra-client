@@ -117,6 +117,35 @@ export const teamService = {
     }
   },
 
+  async updateUtilisateurRole(
+    idUtilisateur: string,
+    role: Role
+  ): Promise<void> {
+    if (!API_URL) {
+      const existing = getStorageUtilisateurs();
+      setStorageUtilisateurs(
+        existing.map((u) =>
+          u.idUtilisateur === idUtilisateur ? { ...u, role } : u
+        )
+      );
+      return;
+    }
+
+    const response = await fetch(
+      `${API_URL}/utilisateurs/${idUtilisateur}/role`,
+      {
+        method: "PUT",
+        credentials: "include",
+        headers: buildHeaders(),
+        body: JSON.stringify({ idRole: role.idRole }),
+      }
+    );
+
+    if (!response.ok) {
+      throw new Error("UPDATE_ROLE_FAILED");
+    }
+  },
+
   async getRoles(): Promise<Role[]> {
     if (!API_URL) {
       return [

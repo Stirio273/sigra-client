@@ -6,6 +6,7 @@ import type { TicketComment } from "@/types/fiche-ticket"
 
 interface CommentairesInternesProps {
   ticketId: number
+  refreshKey?: number
 }
 
 function formatCommentDate(value: string | number | null | undefined): string {
@@ -46,7 +47,7 @@ function CommentItem({ comment }: { comment: TicketComment }) {
   )
 }
 
-function CommentairesInternes({ ticketId }: CommentairesInternesProps) {
+function CommentairesInternes({ ticketId, refreshKey }: CommentairesInternesProps) {
   const [comments, setComments] = useState<TicketComment[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
@@ -78,7 +79,7 @@ function CommentairesInternes({ ticketId }: CommentairesInternesProps) {
     return () => {
       cancelled = true
     }
-  }, [ticketId])
+  }, [ticketId, refreshKey])
 
   return (
     <Card>

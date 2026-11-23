@@ -51,8 +51,8 @@ function mapTicketMetadata(detail: TicketDetail): TicketMetadata {
 function mapEmailMessage(detail: TicketDetail, source: TicketDetail["emailsSources"][number]): EmailMessage {
   const isRequester = source.expediteur === detail.demandeurEmail
   const to = isRequester
-    ? detail.technicienAssigne?.email ?? "support@entreprise.fr"
-    : detail.demandeurEmail
+    ? "app.reclamation@gmail.com"
+    : detail.technicienAssigne?.email ?? "app.reclamation@gmail.com" //detail.demandeurEmail
 
   return {
     id: String(source.idEmailSource),
@@ -106,21 +106,18 @@ export default function FicheTicket() {
     }
   }
 
-  const handleApplicationUpdated = async () => {
-    try {
-      const data = await ticketService.getById(ticketId)
-      setTicket(mapTicketMetadata(data))
-      setDetail(data)
-    } catch {
-      // handle error
-    }
-  }
+  const [commentsRefreshKey, setCommentsRefreshKey] = useState(0)
 
   const handleTicketUpdated = async () => {
+    setCommentsRefreshKey((k) => k + 1)
     try {
-      const data = await ticketService.getById(ticketId)
+      const [data, rejetData] = await Promise.all([
+        ticketService.getById(ticketId),
+        ticketService.getRejet(ticketId),
+      ])
       setTicket(mapTicketMetadata(data))
       setDetail(data)
+      setRejet(rejetData)
     } catch {
       // handle error
     }
@@ -259,10 +256,10 @@ export default function FicheTicket() {
           <main className="flex-1 space-y-6 min-w-0">
             <TicketHeader ticket={ticket} />
             <EmailThread emails={emails} />
-            <CommentairesInternes ticketId={ticketId} />
+            <CommentairesInternes ticketId={ticketId} refreshKey={commentsRefreshKey} />
             <AttachmentList attachments={attachments} />
           </main>
-          <TicketSidebar ticket={ticket} onApplicationUpdated={handleApplicationUpdated} onTicketUpdated={handleTicketUpdated} />
+          <TicketSidebar ticket={ticket} onTicketUpdated={handleTicketUpdated} />
         </div>
         <ChatBot ticketId={ticketId} />
       </div>
