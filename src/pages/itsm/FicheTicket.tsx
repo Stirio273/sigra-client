@@ -1,7 +1,7 @@
 import { useState, useEffect, useContext } from "react"
 import { TriangleAlert } from "lucide-react"
 import { useParams } from "react-router-dom"
-import type { TicketMetadata, EmailMessage, Attachment } from "@/types/fiche-ticket"
+import type { TicketMetadata, EmailMessage, Attachment, TicketReplyPayload } from "@/types/fiche-ticket"
 import type { TicketDetail, Rejet } from "@/types/ticket"
 import { ticketService } from "@/services/ticket.service"
 import TopBar from "@/components/itsm/TopBar"
@@ -76,6 +76,16 @@ function mapAttachment(source: TicketDetail["emailsSources"][number]["piecesJoin
   }
 }
 
+function mapEmails(detail: TicketDetail): EmailMessage[] {
+  return detail.emailsSources.map((source) => mapEmailMessage(detail, source))
+}
+
+function mapAttachments(detail: TicketDetail): Attachment[] {
+  return detail.emailsSources.flatMap((source) =>
+    source.piecesJointes.map((piece) => mapAttachment(piece))
+  )
+}
+
 export default function FicheTicket() {
   const { id } = useParams<{ id: string }>()
   const ticketId = Number(id)
@@ -123,6 +133,20 @@ export default function FicheTicket() {
     }
   }
 
+  const handleReply = async (payload: TicketReplyPayload) => {
+    await ticketService.replyToTicket(ticketId, payload)
+    // Recharge le fil pour afficher la réponse et ses pièces jointes
+    try {
+      const data = await ticketService.getById(ticketId)
+      setTicket(mapTicketMetadata(data))
+      setDetail(data)
+      setEmails(mapEmails(data))
+      setAttachments(mapAttachments(data))
+    } catch {
+      // la réponse est envoyée ; le rafraîchissement pourra être refait manuellement
+    }
+  }
+
   useEffect(() => {
     let cancelled = false
 
@@ -137,13 +161,8 @@ export default function FicheTicket() {
         setTicket(mapTicketMetadata(data))
         setDetail(data)
 
-        const mappedEmails = data.emailsSources.map((source) => mapEmailMessage(data, source))
-        setEmails(mappedEmails)
-
-        const mappedAttachments = data.emailsSources.flatMap((source) =>
-          source.piecesJointes.map((piece) => mapAttachment(piece))
-        )
-        setAttachments(mappedAttachments)
+        setEmails(mapEmails(data))
+        setAttachments(mapAttachments(data))
 
         const rejetData = await ticketService.getRejet(ticketId)
         if (!cancelled) {
@@ -255,7 +274,11 @@ export default function FicheTicket() {
         <div className="flex flex-col lg:flex-row gap-6">
           <main className="flex-1 space-y-6 min-w-0">
             <TicketHeader ticket={ticket} />
-            <EmailThread emails={emails} />
+            <EmailThread
+              emails={emails}
+              defaultRecipient={detail?.demandeurEmail}
+              onReply={handleReply}
+            />
             <CommentairesInternes ticketId={ticketId} refreshKey={commentsRefreshKey} />
             <AttachmentList attachments={attachments} />
           </main>

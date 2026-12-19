@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react"
 import { TrendingUp, TrendingDown, Minus } from "lucide-react"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
-import { reportService } from "@/services/report.service"
+import { reportService } from "@/services/report.mock" // TEMP: fictive data
 
 export function WeekComparison() {
   const [weekN, setWeekN] = useState<number | null>(null)

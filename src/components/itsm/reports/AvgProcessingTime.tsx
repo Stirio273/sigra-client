@@ -4,7 +4,7 @@ import { useEffect, useState } from "react"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
-import { reportService } from "@/services/report.service"
+import { reportService } from "@/services/report.mock" // TEMP: fictive data
 
 const formatHours = (hours: number): string => {
   const wholeHours = Math.floor(hours)

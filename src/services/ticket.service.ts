@@ -1,5 +1,5 @@
 import type { PaginatedResponse, Ticket, TicketDetail, Rejet, TicketStatus } from '../types/ticket';
-import type { TicketComment } from '../types/fiche-ticket';
+import type { TicketComment, TicketReplyPayload } from '../types/fiche-ticket';
 
 const API_URL = import.meta.env.VITE_API_URL;
 const MOCK_USER_EMAIL = import.meta.env.VITE_MOCK_USER_EMAIL;
@@ -303,6 +303,37 @@ export const ticketService = {
 
     if (!response.ok) {
       throw new Error('COMMENT_CREATION_FAILED');
+    }
+  },
+
+  replyToTicket: async (idTicket: number, payload: TicketReplyPayload): Promise<void> => {
+    const form = new FormData();
+    payload.to.forEach((email) => form.append('to', email));
+    payload.cc.forEach((email) => form.append('cc', email));
+    payload.bcc.forEach((email) => form.append('bcc', email));
+    form.append('subject', payload.subject);
+    form.append('bodyHtml', payload.bodyHtml);
+    form.append('bodyText', payload.bodyText);
+    if (payload.inReplyToEmailId !== undefined) {
+      form.append('inReplyToEmailId', String(payload.inReplyToEmailId));
+    }
+    payload.attachments.forEach((file) => form.append('attachments', file, file.name));
+
+    // No Content-Type header: the browser sets multipart/form-data with its boundary.
+    const headers: Record<string, string> = {};
+    if (MOCK_USER_EMAIL) {
+      headers['X-Mock-User'] = MOCK_USER_EMAIL;
+    }
+
+    const response = await fetch(`${API_URL}/tickets/${idTicket}/reply`, {
+      method: 'POST',
+      credentials: 'include',
+      headers,
+      body: form,
+    });
+
+    if (!response.ok) {
+      throw new Error('TICKET_REPLY_FAILED');
     }
   },
 

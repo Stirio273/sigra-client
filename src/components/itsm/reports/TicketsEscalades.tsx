@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
-import { reportService } from "@/services/report.service"
+import { reportService } from "@/services/report.mock" // TEMP: fictive data
 
 const getCurrentWeekRange = (): { from: string; to: string } => {
   const today = new Date()

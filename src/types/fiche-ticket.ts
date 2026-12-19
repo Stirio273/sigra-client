@@ -46,3 +46,14 @@ export type TicketComment = {
   contenu: string
   dateCreation: string
 }
+
+export type TicketReplyPayload = {
+  to: string[]
+  cc: string[]
+  bcc: string[]
+  subject: string
+  bodyHtml: string
+  bodyText: string
+  inReplyToEmailId?: number
+  attachments: File[]
+}

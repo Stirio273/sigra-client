@@ -11,8 +11,8 @@ import {
 } from "@/components/ui/select"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
-import { classeServiceService } from "@/services/application.service"
-import { reportService } from "@/services/report.service"
+import { classeServiceService } from "@/services/report.mock" // TEMP: fictive data
+import { reportService } from "@/services/report.mock" // TEMP: fictive data
 
 const getCurrentWeekRange = (): { from: string; to: string } => {
   const today = new Date()
