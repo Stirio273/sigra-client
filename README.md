@@ -200,12 +200,4 @@ In development, the browser must trust the API host for integrated authenticatio
 
 ## Author
 
-**Tsiory** — full-stack developer (.NET / React)
-
-`TODO: LinkedIn · email · portfolio link`
-
-> All screenshots and sample data in this repository are fictitious.
-
-## License
-
-`TODO: choose a license (e.g. MIT)`
+**Stirio273** — full-stack developer (.NET / React)
