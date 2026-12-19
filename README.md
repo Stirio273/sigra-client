@@ -8,7 +8,7 @@
 ![SignalR](https://img.shields.io/badge/SignalR-real--time-512BD4?logo=dotnet)
 ![Status](https://img.shields.io/badge/status-MVP_delivered-brightgreen)
 
-This repository contains the **single-page application** only. The REST API (ASP.NET Core, PostgreSQL + pgvector) lives in a separate repository: `TODO: link to backend repo`.
+This repository contains the **single-page application** only. The REST API (ASP.NET Core, PostgreSQL + pgvector) lives in a separate repository: `https://github.com/Stirio273/SIGRA`.
 
 ---
 
@@ -107,7 +107,7 @@ The UI only shows the actions the current user is allowed to perform. The API st
 ### Install and run
 
 ```bash
-git clone TODO: repo-url
+git clone https://github.com/Stirio273/sigra-client.git
 cd sigra-client
 npm install
 cp .env.example .env.local   # then set the API URL
@@ -124,8 +124,8 @@ Vite only exposes variables prefixed with `VITE_`. Never put secrets in them: th
 
 | Variable | Description | Example |
 |----------|-------------|---------|
-| `VITE_API_BASE_URL` | Base URL of the SIGRA API (`TODO: check the real name`) | `https://localhost:5001/api` |
-| `TODO` | SignalR hub URL, if configured separately | `https://localhost:5001/hubs/notifications` |
+| `VITE_API_URL` | Base URL of the SIGRA API | `https://localhost:5001/api` |
+| `VITE_HUB_URL` | SignalR hub URL, if configured separately | `https://localhost:5001/hubs/notifications` |
 
 ---
 
