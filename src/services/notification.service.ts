@@ -1,19 +1,7 @@
 import type { Notification } from "@/types/notification";
+import { buildHeaders } from "./http";
 
 const API_URL = import.meta.env.VITE_API_URL;
-const MOCK_USER_EMAIL = import.meta.env.VITE_MOCK_USER_EMAIL;
-
-function buildHeaders(): Record<string, string> {
-  const headers: Record<string, string> = {
-    "Content-Type": "application/json",
-  };
-
-  if (MOCK_USER_EMAIL) {
-    headers["X-Mock-User"] = MOCK_USER_EMAIL;
-  }
-
-  return headers;
-}
 
 export const notificationService = {
   async getAll(): Promise<Notification[]> {

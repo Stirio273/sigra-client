@@ -1,20 +1,8 @@
 import type { Application, ClasseService, Criticite, JourFerie, KnowledgeFile, DocumentUploadResult } from "../types/application";
 import type { PaginatedResponse } from "../types/ticket";
+import { buildHeaders, buildUploadHeaders } from "./http";
 
 const API_URL = import.meta.env.VITE_API_URL;
-const MOCK_USER_EMAIL = import.meta.env.VITE_MOCK_USER_EMAIL;
-
-const buildHeaders = (): Record<string, string> => {
-  const headers: Record<string, string> = {
-    "Content-Type": "application/json",
-  };
-
-  if (MOCK_USER_EMAIL) {
-    headers["X-Mock-User"] = MOCK_USER_EMAIL;
-  }
-
-  return headers;
-};
 
 /* ------------------------------------------------------------------ */
 /*  Applications                                                      */
@@ -221,16 +209,6 @@ export const criticiteService = {
 
     return response.json();
   },
-};
-
-const buildUploadHeaders = (): Record<string, string> => {
-  const headers: Record<string, string> = {};
-
-  if (MOCK_USER_EMAIL) {
-    headers["X-Mock-User"] = MOCK_USER_EMAIL;
-  }
-
-  return headers;
 };
 
 /* ------------------------------------------------------------------ */

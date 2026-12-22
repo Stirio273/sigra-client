@@ -1,20 +1,8 @@
 import type { PaginatedResponse, Ticket, TicketDetail, Rejet, TicketStatus } from '../types/ticket';
 import type { TicketComment, TicketReplyPayload } from '../types/fiche-ticket';
+import { buildHeaders, buildUploadHeaders } from './http';
 
 const API_URL = import.meta.env.VITE_API_URL;
-const MOCK_USER_EMAIL = import.meta.env.VITE_MOCK_USER_EMAIL;
-
-const buildHeaders = (): Record<string, string> => {
-  const headers: Record<string, string> = {
-    'Content-Type': 'application/json',
-  };
-
-  if (MOCK_USER_EMAIL) {
-    headers['X-Mock-User'] = MOCK_USER_EMAIL;
-  }
-
-  return headers;
-};
 
 export type TicketFilterValues = {
   userGuid?: string
@@ -181,18 +169,10 @@ export const ticketService = {
   },
 
   assignTickets: async (ticketIds: number[], userGuid: string): Promise<void> => {
-    const headers: Record<string, string> = {
-      'Content-Type': 'application/json',
-    };
-
-    if (MOCK_USER_EMAIL) {
-      headers['X-Mock-User'] = MOCK_USER_EMAIL;
-    }
-
     const response = await fetch(`${API_URL}/tickets/assign`, {
       method: 'PATCH',
       credentials: 'include',
-      headers,
+      headers: buildHeaders(),
       body: JSON.stringify({ userGuid, ticketIds }),
     });
 
@@ -320,15 +300,10 @@ export const ticketService = {
     payload.attachments.forEach((file) => form.append('attachments', file, file.name));
 
     // No Content-Type header: the browser sets multipart/form-data with its boundary.
-    const headers: Record<string, string> = {};
-    if (MOCK_USER_EMAIL) {
-      headers['X-Mock-User'] = MOCK_USER_EMAIL;
-    }
-
     const response = await fetch(`${API_URL}/tickets/${idTicket}/reply`, {
       method: 'POST',
       credentials: 'include',
-      headers,
+      headers: buildUploadHeaders(),
       body: form,
     });
 

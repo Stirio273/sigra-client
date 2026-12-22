@@ -3,6 +3,7 @@ import { AuthProvider } from './context/AuthContext';
 import ProtectedRoute from './components/auth/ProtectedRoute';
 import UnauthorizedPage from './components/auth/UnauthorizedPage';
 import ForbiddenPage from './components/auth/ForbiddenPage';
+import Login from '@/pages/auth/Login';
 
 // Pages
 import Dashboard from "@/pages/dashboard/Dashboard";
@@ -21,6 +22,7 @@ export function App() {
 
           {/* Public Routes */}
           <Route path="/" element={<Navigate to="/dashboard" replace />} />
+          <Route path="/login" element={<Login />} />
           <Route path="/unauthorized" element={<UnauthorizedPage />} />
           <Route path="/forbidden" element={<ForbiddenPage />} />
 
